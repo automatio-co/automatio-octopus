@@ -1,0 +1,45 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  script:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, shell: powershell }
+          - { os: windows-latest, shell: pwsh }
+          - { os: ubuntu-latest, shell: pwsh }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: run the script against a stand-in API
+        shell: bash
+        run: |
+          node test/stub.mjs & sleep 2
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File test/run.ps1
+  library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: the template is built from the script
+        run: python3 build.py && git diff --exit-code automatio-run-task.json
+      - name: the checks of the Octopus library
+        run: |
+          git clone -q --depth 1 https://github.com/OctopusDeploy/Library.git lib
+          cp automatio-run-task.json lib/step-templates/; cp src/automatio.png lib/step-templates/logos/
+          cd lib && npm install --no-save jasmine && npx jasmine "spec/*.js"
+  octopus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: test/octopus.sh
+      - if: failure()
+        run: docker logs octopus 2>&1 | tail -60
