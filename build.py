@@ -39,7 +39,7 @@ template = {
     ],
     "StepPackageId": "Octopus.Script",
     "$Meta": {"ExportedAt": "2026-12-30T10:00:00.000Z", "OctopusVersion": "2027.0.13669", "Type": "ActionTemplate"},
-    "LastModifiedBy": "automatio",
+    "LastModifiedBy": "automatio-co",
     "Category": "automatio",
 }
 (root / "automatio-run-task.json").write_text(json.dumps(template, indent=2, ensure_ascii=False) + "\n")
