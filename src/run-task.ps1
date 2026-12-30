@@ -55,9 +55,19 @@ function Invoke-Automatio {
                 $statusCode = [int]$_.Exception.Response.StatusCode
             }
             $message = $_.Exception.Message
-            if ($null -ne $_.ErrorDetails -and -not [string]::IsNullOrWhiteSpace($_.ErrorDetails.Message)) {
+            $errorBody = ""
+            if ($null -ne $_.ErrorDetails) {
+                $errorBody = $_.ErrorDetails.Message
+            }
+            elseif ($_.Exception.Response -is [Net.HttpWebResponse]) {
+                # Windows PowerShell 5.1 often leaves ErrorDetails empty, the answer is then still in the stream.
+                $stream = $_.Exception.Response.GetResponseStream()
+                if ($stream.CanSeek) { $stream.Position = 0 }
+                $errorBody = (New-Object IO.StreamReader($stream, [Text.Encoding]::UTF8)).ReadToEnd()
+            }
+            if (-not [string]::IsNullOrWhiteSpace($errorBody)) {
                 try {
-                    $details = $_.ErrorDetails.Message | ConvertFrom-Json
+                    $details = $errorBody | ConvertFrom-Json
                     if ($details.error) { $message = $details.error }
                 }
                 catch {

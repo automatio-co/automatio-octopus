@@ -38,7 +38,7 @@ template = {
             "How long to wait for the answer. The step fails after this time, the task itself goes on in Automatio.", "30", "SingleLineText"),
     ],
     "StepPackageId": "Octopus.Script",
-    "$Meta": {"ExportedAt": "2026-12-30T10:00:00.000Z", "OctopusVersion": "2026.4.0", "Type": "ActionTemplate"},
+    "$Meta": {"ExportedAt": "2026-12-30T10:00:00.000Z", "OctopusVersion": "2027.0.13669", "Type": "ActionTemplate"},
     "LastModifiedBy": "automatio",
     "Category": "automatio",
 }
